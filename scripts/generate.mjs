@@ -1,9 +1,12 @@
 import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync, copyFileSync } from "node:fs";
 import { dirname, resolve, basename } from "node:path";
 import { fileURLToPath } from "node:url";
+import { absoluteUrl, normalizeBase, publicSiteUrl, withBase } from "./site-base.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const site = JSON.parse(readFileSync(resolve(root, "src/data/site.json"), "utf8"));
+const siteBase = normalizeBase();
+const siteUrl = publicSiteUrl(site.siteUrl);
 
 const CSP =
   "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://images.credly.com; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests";
@@ -40,8 +43,11 @@ function isExternalUrl(href) {
 }
 
 function safeHref(href) {
-  if (href.startsWith("/") || href.startsWith("#") || href.startsWith("./") || href.startsWith("../")) {
+  if (href.startsWith("#") || href.startsWith("./") || href.startsWith("../")) {
     return href;
+  }
+  if (href.startsWith("/")) {
+    return withBase(href, siteBase);
   }
   if (isExternalUrl(href)) return href;
   return "#";
@@ -60,17 +66,15 @@ function navItems() {
   return site.sections.map((section) => ({
     id: section.id,
     label: section.navLabel || section.title,
-    href: section.id === "about" ? "/index.html#about" : `/index.html#${section.id}`,
+    href: section.id === "about" ? withBase("/index.html#about", siteBase) : withBase(`/index.html#${section.id}`, siteBase),
   }));
 }
 
 function layout({ title, description, canonicalPath, body, pageClass = "" }) {
-  const canonical = site.siteUrl
-    ? `${site.siteUrl.replace(/\/$/, "")}${canonicalPath}`
-    : canonicalPath === "/"
-      ? "/index.html"
-      : canonicalPath;
-  const ogImage = site.siteUrl ? `${site.siteUrl.replace(/\/$/, "")}/og.jpg` : "/og.jpg";
+  const canonical = siteUrl
+    ? absoluteUrl(canonicalPath === "/" ? "/" : canonicalPath, siteUrl, siteBase)
+    : withBase(canonicalPath === "/" ? "/index.html" : canonicalPath, siteBase);
+  const ogImage = siteUrl ? `${siteUrl}/og.jpg` : withBase("/og.jpg", siteBase);
   const hasOg = existsSync(resolve(root, "public/og.jpg"));
   const ogTags = hasOg
     ? `
@@ -112,7 +116,7 @@ function layout({ title, description, canonicalPath, body, pageClass = "" }) {
     <meta property="og:title" content="${escapeHtml(title)}">
     <meta name="twitter:card" content="summary">`
   }
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="${escapeHtml(withBase("/favicon.svg", siteBase))}" type="image/svg+xml">
   <link rel="stylesheet" href="/src/styles.css">
   <script type="module" src="/src/main.ts"></script>
 </head>
@@ -126,7 +130,7 @@ function layout({ title, description, canonicalPath, body, pageClass = "" }) {
   </div>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="/index.html">${escapeHtml(site.profile.name)}</a>
+      <a class="brand" href="${escapeHtml(withBase("/index.html", siteBase))}">${escapeHtml(site.profile.name)}</a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
       <nav id="site-nav" class="site-nav" aria-label="Primary">${nav}</nav>
     </div>
@@ -311,8 +315,8 @@ function renderLabMarkdown(markdown, labId) {
     if (isImageLine(text)) {
       flushCode();
       const image = parseImage(text);
-      const src = rewriteImageSrc(image.src, labId);
-      const filePath = resolve(root, "public", src.replace(/^\//, ""));
+      const src = withBase(rewriteImageSrc(image.src, labId), siteBase);
+      const filePath = resolve(root, "public", rewriteImageSrc(image.src, labId).replace(/^\//, ""));
       const size = existsSync(filePath) ? readImageSize(filePath) : { width: 1200, height: 800 };
       html.push(`<figure class="lab-figure">
         <button class="zoomable" type="button" data-full="${escapeHtml(src)}" data-alt="${escapeHtml(image.alt)}">
@@ -400,7 +404,7 @@ function renderAbout() {
     <p class="bio">${escapeHtml(profile.bio)}</p>
     <div class="hero-actions">
       ${externalLink(profile.links.github, "View GitHub", "btn btn-primary")}
-      <a class="btn btn-ghost" href="/index.html#networking">Explore labs</a>
+      <a class="btn btn-ghost" href="${escapeHtml(withBase("/index.html#networking", siteBase))}">Explore labs</a>
     </div>
     <ul class="highlights">${highlights}</ul>
   </section>`;
@@ -428,12 +432,12 @@ function renderLabCards(section) {
       const work = (item.keyWork || []).map((entry) => `<li>${escapeHtml(entry)}</li>`).join("");
       return `<article class="lab-card">
         <p class="card-kicker">${escapeHtml(item.category || "Lab")}</p>
-        <h3><a href="/labs/${escapeHtml(item.id)}/index.html">${escapeHtml(item.title)}</a></h3>
+        <h3><a href="${escapeHtml(withBase(`/labs/${item.id}/index.html`, siteBase))}">${escapeHtml(item.title)}</a></h3>
         <p>${escapeHtml(item.summary)}</p>
         <ul class="tag-list">${tags}</ul>
         <ul class="work-list">${work}</ul>
         <p class="takeaway">${escapeHtml(item.takeaway || "")}</p>
-        <a class="btn btn-primary" href="/labs/${escapeHtml(item.id)}/index.html">Open full lab guide</a>
+        <a class="btn btn-primary" href="${escapeHtml(withBase(`/labs/${item.id}/index.html`, siteBase))}">Open full lab guide</a>
       </article>`;
     })
     .join("");
@@ -452,7 +456,7 @@ function renderCertificates(section) {
   const badges = (section.items || [])
     .map((badge) => {
       const skills = (badge.skills || []).map((skill) => `<li>${escapeHtml(skill)}</li>`).join("");
-      const localImage = badge.image || badge.imageUrl;
+      const localImage = withBase(badge.image || badge.imageUrl, siteBase);
       return `<article class="badge-card">
         <a class="badge-image" href="${escapeHtml(safeHref(badge.badgeUrl))}" target="_blank" rel="noopener noreferrer">
           <img src="${escapeHtml(localImage)}" alt="${escapeHtml(badge.title)} badge" width="180" height="180" loading="lazy" decoding="async">
@@ -513,13 +517,13 @@ function renderLabPage(section, item) {
   copyFileSync(markdownPath, resolve(publicSourceDir, sourceName));
 
   const body = `<article class="lab-page wrap">
-    <p class="crumb"><a href="/index.html#${escapeHtml(section.id)}">${escapeHtml(section.title)}</a></p>
+    <p class="crumb"><a href="${escapeHtml(withBase(`/index.html#${section.id}`, siteBase))}">${escapeHtml(section.title)}</a></p>
     <header class="lab-hero">
       <p class="eyebrow">${escapeHtml(item.category || "Lab")}</p>
       <h1>${escapeHtml(item.title)}</h1>
       <p>${escapeHtml(item.summary)}</p>
       <p class="lab-note">This page publishes the original lab guide in full, including every command, configuration, troubleshooting note, and verification screenshot.</p>
-      <p><a class="btn btn-ghost" href="/labs/source/${escapeHtml(sourceName)}" download>Download original lab notes</a></p>
+      <p><a class="btn btn-ghost" href="${escapeHtml(withBase(`/labs/source/${sourceName}`, siteBase))}" download>Download original lab notes</a></p>
     </header>
     <div class="lab-layout">
       <aside class="toc" aria-label="Lab contents">
@@ -546,10 +550,9 @@ function renderLabPage(section, item) {
 }
 
 function writeSitemap(paths) {
-  const base = (site.siteUrl || "").replace(/\/$/, "");
   const urls = paths
     .map((path) => {
-      const loc = base ? `${base}${path}` : path;
+      const loc = absoluteUrl(path, siteUrl, siteBase);
       return `  <url><loc>${escapeHtml(loc)}</loc></url>`;
     })
     .join("\n");
@@ -557,7 +560,7 @@ function writeSitemap(paths) {
     resolve(root, "public/sitemap.xml"),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
   );
-  const sitemapLine = base ? `Sitemap: ${base}/sitemap.xml` : "Sitemap: /sitemap.xml";
+  const sitemapLine = `Sitemap: ${absoluteUrl("/sitemap.xml", siteUrl, siteBase)}`;
   writeFileSync(resolve(root, "public/robots.txt"), `User-agent: *\nAllow: /\n${sitemapLine}\n`);
 }
 
@@ -607,7 +610,7 @@ function main() {
       description: site.seo.description,
       canonicalPath: "/404.html",
       pageClass: "page-home",
-      body: `<section class="section wrap"><h1>Page not found</h1><p>The page you requested is not part of this portfolio.</p><p><a class="btn btn-primary" href="/index.html">Return home</a></p></section>`,
+      body: `<section class="section wrap"><h1>Page not found</h1><p>The page you requested is not part of this portfolio.</p><p><a class="btn btn-primary" href="${escapeHtml(withBase("/index.html", siteBase))}">Return home</a></p></section>`,
     }),
   );
 
