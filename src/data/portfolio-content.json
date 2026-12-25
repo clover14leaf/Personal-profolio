@@ -1,0 +1,195 @@
+{
+  "profile": {
+    "name": "Caleb Lee",
+    "headline": "Networking & Cybersecurity Student",
+    "location": "Bellevue, WA",
+    "bio": "High school junior at Newport High School focused on enterprise networking, routing protocols, and cybersecurity. Bilingual in English and Traditional Chinese, with hands-on CCNP-level lab experience and a passion for building reliable, secure systems.",
+    "highlights": [
+      "Newport High School (Class of 2028) \u2014 Networking & Cybersecurity",
+      "Hands-on CCNP Routing & Self-Hosted Infrastructure Labs",
+      "Teen Volunteer at Newport Way Library & Seattle FASCA Participant",
+      "Newport High School Cross-Country Team"
+    ],
+    "links": {
+      "github": "https://github.com/clover14leaf/Personal-profolio"
+    }
+  },
+  "theme": {
+    "vibe": "Dusk twilight \u2014 dark, clean, hopeful with subtle starlight accents",
+    "security": {
+      "staticOnly": true,
+      "selfHostedFonts": true,
+      "headers": [
+        "Content-Security-Policy",
+        "X-Frame-Options: DENY",
+        "X-Content-Type-Options: nosniff",
+        "Referrer-Policy: strict-origin-when-cross-origin",
+        "Permissions-Policy: camera=(), microphone=(), geolocation=()"
+      ]
+    }
+  },
+  "sections": [
+    {
+      "id": "networking",
+      "title": "Networking & Infrastructure Labs",
+      "status": "active",
+      "description": "Hands-on enterprise routing, switching, and self-hosted network labs built and troubleshot from scratch.",
+      "items": [
+        {
+          "id": "ccnp-multi-area-ospf",
+          "title": "CCNP Multi-Area OSPF & Inter-VLAN Routing Lab",
+          "category": "Enterprise Routing",
+          "tags": [
+            "OSPFv2",
+            "OSPFv3",
+            "Multi-Area OSPF",
+            "Inter-VLAN Routing",
+            "IPv4/IPv6",
+            "Cisco IOS"
+          ],
+          "summary": "Designed and configured a 7-device dual-stack topology (6 routers and 1 multi-layer switch) across 3 OSPF areas in a 2-3-2 layout anchored on backbone Area 0, with end-to-end IPv4 and IPv6 connectivity.",
+          "keyWork": [
+            "Planned a sequential IPv4 (192.168.1.0/24+) and IPv6 addressing scheme across all router-to-router links.",
+            "Configured OSPFv2 and OSPFv3 across 3 areas and transitioned a Layer 3 switch into routing mode.",
+            "Tested inter-VLAN routing to connect host PCs through the multi-layer switch and verified full reachability with ping and traceroute.",
+            "Troubleshot residual classroom configs, repaired a faulty console cable/adapter for PuTTY access, and resolved missing OSPF network advertisements in Area 1."
+          ],
+          "takeaway": "Built real-world CCNP troubleshooting discipline by designing the topology, addressing, and recovery workflow from scratch.",
+          "displayMode": "full-unabridged",
+          "fullMarkdownPath": "/workspace/portfolio-data/labs/ccnp-multi-area-ospf.md",
+          "imagesDir": "/workspace/portfolio-data/labs/images/ccnp-multi-area-ospf",
+          "imageCount": 8
+        },
+        {
+          "id": "ccnp-bgp-redistribution",
+          "title": "CCNP Multi-Protocol BGP & Route Redistribution Lab",
+          "category": "Enterprise Routing",
+          "tags": [
+            "BGP",
+            "OSPF",
+            "EIGRP",
+            "IS-IS",
+            "Route Redistribution",
+            "Route Maps",
+            "IPv4/IPv6"
+          ],
+          "summary": "Connected 6 routers (R1\u2013R6) running three distinct IGPs\u2014OSPF, EIGRP, and IS-IS\u2014using external BGP across Autonomous Systems with full dual-stack IPv4 and IPv6 route redistribution and path manipulation.",
+          "keyWork": [
+            "Paired R1\u2013R2 on OSPF/OSPFv3, R3\u2013R4 on EIGRP, and R5\u2013R6 on IS-IS, each assigned to distinct Autonomous System numbers.",
+            "Established eBGP peerings across protocol boundaries and redistributed routes end-to-end for both IPv4 and IPv6.",
+            "Tuned BGP path selection attributes\u2014Local Preference, AS Path, and Weight\u2014to steer traffic deterministically.",
+            "Diagnosed missing IPv6 addressing on IS-IS (R6) and resolved EIGRP route-redistribution blocking on R3/R4 using passive-interface configuration."
+          ],
+          "takeaway": "Demonstrated how BGP bridges heterogeneous routing protocols and gives network engineers granular control over traffic paths.",
+          "displayMode": "full-unabridged",
+          "fullMarkdownPath": "/workspace/portfolio-data/labs/ccnp-bgp-redistribution.md",
+          "imagesDir": "/workspace/portfolio-data/labs/images/ccnp-bgp-redistribution",
+          "imageCount": 12
+        },
+        {
+          "id": "local-lan-ai-hosting",
+          "title": "Self-Hosted Private Network AI Stack",
+          "category": "Systems & Self-Hosting",
+          "tags": [
+            "Docker",
+            "Ollama",
+            "Open WebUI",
+            "LAN Hosting",
+            "WSL2",
+            "Hyper-V",
+            "Privacy"
+          ],
+          "summary": "Deployed a private, locally hosted LLM server using Ollama, Docker, and Open WebUI, making AI chat accessible across devices on a local Wi-Fi network without third-party cloud services or token fees.",
+          "keyWork": [
+            "Installed and verified Ollama locally, then containerized the runtime in Docker Desktop.",
+            "Enabled WSL2 and Hyper-V virtualization to resolve Docker container startup failures on Windows.",
+            "Deployed Open WebUI on port 3000 and exposed the service over the local LAN IP for browser access from mobile devices.",
+            "Evaluated local RAM and GPU resource trade-offs compared to cloud-hosted AI APIs."
+          ],
+          "takeaway": "Gained practical experience containerizing and serving privacy-first web applications on a private network.",
+          "displayMode": "full-unabridged",
+          "fullMarkdownPath": "/workspace/portfolio-data/labs/local-lan-ai-hosting.md",
+          "imagesDir": "/workspace/portfolio-data/labs/images/local-lan-ai-hosting",
+          "imageCount": 26
+        }
+      ]
+    },
+    {
+      "id": "certificates",
+      "title": "Certificates",
+      "status": "active",
+      "description": "Verified networking and IT credentials hosted on Credly.",
+      "credlyProfileUrl": "https://www.credly.com/users/caleb-lee.4eb0f2c6",
+      "items": [
+        {
+          "id": "463a91a3-df32-421c-a60d-14d0ecb878c0",
+          "title": "Introduction to Modern AI",
+          "issuer": "Cisco",
+          "issuedAt": "2026-12-22",
+          "imageUrl": "https://images.credly.com/images/e2d12302-10f9-40d4-8ff1-066a7008b61d/blob",
+          "badgeUrl": "https://www.credly.com/badges/463a91a3-df32-421c-a60d-14d0ecb878c0/public_url",
+          "description": "Cisco verifies the earner of this badge successfully completed the Introduction to Modern AI course. The learner will have practiced using AI enabled features on free apps, such as photo apps, translation services, and chatbots. They will have had in depth practice in prompting a chatbot, and understand fundamentals of how the models work, which informs how they prompt chatbots.",
+          "skills": [
+            "AI Learning",
+            "Chatbots",
+            "Computer Vision",
+            "Machine Learning",
+            "Machine Translation",
+            "Prompting Tips"
+          ]
+        },
+        {
+          "id": "71a150ed-eeba-4c2e-b19d-dd1e6e39b57c",
+          "title": "CCNA",
+          "issuer": "Cisco",
+          "issuedAt": "2026-06-16",
+          "imageUrl": "https://images.credly.com/images/683783d8-eaac-4c37-a14d-11bd8a36321d/ccna_600.png",
+          "badgeUrl": "https://www.credly.com/badges/71a150ed-eeba-4c2e-b19d-dd1e6e39b57c/public_url",
+          "description": "Earners of Cisco CCNA - Implementing and Administering Cisco Solutions (CCNA) have demonstrated knowledge and skills related to network fundamentals, network access, IP connectivity, IP services, security fundamentals, and automation and programmability.",
+          "skills": [
+            "Access Connectivity",
+            "Architectures and Services",
+            "Assurance and Automation",
+            "Automation",
+            "Connectivity",
+            "Core Routing",
+            "High Availability and Fast Convergence",
+            "IP",
+            "IP services",
+            "Network Access",
+            "Network Fundamentals",
+            "Programmability",
+            "Security",
+            "Security Fundamentals"
+          ]
+        },
+        {
+          "id": "8f243bcf-8051-4bd2-84d4-e60fd3ae5acb",
+          "title": "CCNA: Enterprise Networking, Security, and Automation",
+          "issuer": "Cisco",
+          "issuedAt": "2026-05-22",
+          "imageUrl": "https://images.credly.com/images/0a6d331e-8abf-4272-a949-33f754569a76/CCNAENSA__1_.png",
+          "badgeUrl": "https://www.credly.com/badges/8f243bcf-8051-4bd2-84d4-e60fd3ae5acb/public_url",
+          "description": "Cisco verifies the earner of this badge successfully completed the Enterprise Networking, Security and Automation course and achieved this student level credential. The earner has a foundation in scalable network architectures, dynamic routing, mitigation of security threats, wide-area networks, virtualization, automation of programmable networks. Earner participated in up to 41 lab activities and accumulated up to 15 hours of hands-on labs using Cisco hardware and/or Cisco Packet Tracer tool.",
+          "skills": [
+            "Dynamic Routing",
+            "Network Address Translation (NAT)",
+            "Network Automation Basics",
+            "Quality Of Service (QoS)",
+            "Security Threat Mitigation",
+            "Software Driven Networks",
+            "Virtualization",
+            "Wide Area Networks"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cybersecurity",
+      "title": "Cybersecurity",
+      "status": "coming-soon",
+      "description": "Currently building foundational cybersecurity skills\u2014labs, write-ups, and CTF notes coming soon.",
+      "items": []
+    }
+  ]
+}

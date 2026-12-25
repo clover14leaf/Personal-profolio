@@ -1,0 +1,63 @@
+[
+  {
+    "id": "463a91a3-df32-421c-a60d-14d0ecb878c0",
+    "name": "Introduction to Modern AI",
+    "issuer": "Cisco",
+    "issued_at": "2026-12-22",
+    "image_url": "https://images.credly.com/images/e2d12302-10f9-40d4-8ff1-066a7008b61d/blob",
+    "badge_url": "https://www.credly.com/badges/463a91a3-df32-421c-a60d-14d0ecb878c0/public_url",
+    "description": "Cisco verifies the earner of this badge successfully completed the Introduction to Modern AI course. The learner will have practiced using AI enabled features on free apps, such as photo apps, translation services, and chatbots. They will have had in depth practice in prompting a chatbot, and understand fundamentals of how the models work, which informs how they prompt chatbots.",
+    "skills": [
+      "AI Learning",
+      "Chatbots",
+      "Computer Vision",
+      "Machine Learning",
+      "Machine Translation",
+      "Prompting Tips"
+    ]
+  },
+  {
+    "id": "71a150ed-eeba-4c2e-b19d-dd1e6e39b57c",
+    "name": "CCNA",
+    "issuer": "Cisco",
+    "issued_at": "2026-06-16",
+    "image_url": "https://images.credly.com/images/683783d8-eaac-4c37-a14d-11bd8a36321d/ccna_600.png",
+    "badge_url": "https://www.credly.com/badges/71a150ed-eeba-4c2e-b19d-dd1e6e39b57c/public_url",
+    "description": "Earners of Cisco CCNA - Implementing and Administering Cisco Solutions (CCNA) have demonstrated knowledge and skills related to network fundamentals, network access, IP connectivity, IP services, security fundamentals, and automation and programmability.",
+    "skills": [
+      "Access Connectivity",
+      "Architectures and Services",
+      "Assurance and Automation",
+      "Automation",
+      "Connectivity",
+      "Core Routing",
+      "High Availability and Fast Convergence",
+      "IP",
+      "IP services",
+      "Network Access",
+      "Network Fundamentals",
+      "Programmability",
+      "Security",
+      "Security Fundamentals"
+    ]
+  },
+  {
+    "id": "8f243bcf-8051-4bd2-84d4-e60fd3ae5acb",
+    "name": "CCNA: Enterprise Networking, Security, and Automation",
+    "issuer": "Cisco",
+    "issued_at": "2026-05-22",
+    "image_url": "https://images.credly.com/images/0a6d331e-8abf-4272-a949-33f754569a76/CCNAENSA__1_.png",
+    "badge_url": "https://www.credly.com/badges/8f243bcf-8051-4bd2-84d4-e60fd3ae5acb/public_url",
+    "description": "Cisco verifies the earner of this badge successfully completed the Enterprise Networking, Security and Automation course and achieved this student level credential. The earner has a foundation in scalable network architectures, dynamic routing, mitigation of security threats, wide-area networks, virtualization, automation of programmable networks. Earner participated in up to 41 lab activities and accumulated up to 15 hours of hands-on labs using Cisco hardware and/or Cisco Packet Tracer tool.",
+    "skills": [
+      "Dynamic Routing",
+      "Network Address Translation (NAT)",
+      "Network Automation Basics",
+      "Quality Of Service (QoS)",
+      "Security Threat Mitigation",
+      "Software Driven Networks",
+      "Virtualization",
+      "Wide Area Networks"
+    ]
+  }
+]
