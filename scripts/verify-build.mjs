@@ -90,6 +90,48 @@ for (const badge of site.sections.find((section) => section.id === "certificates
 
 if (!home.includes('rel="noopener noreferrer"')) fail("External links must use rel=noopener noreferrer");
 if (home.includes("<script>") && !home.includes('type="module"')) fail("Unexpected inline script on home page");
+if (!home.includes('id="doc-viewer"')) fail("Home page is missing the original document viewer");
+if (!home.includes("Read-only original document · Original work by Caleb Lee")) {
+  fail("Home page viewer is missing the read-only original document header");
+}
+
+function originalDocPages(labId) {
+  const dir = resolve(root, "public/assets/original-docs", labId);
+  if (!existsSync(dir)) fail(`Missing original document pages for ${labId}`);
+  return readdirSync(dir)
+    .filter((name) => /^page-\d+\.jpe?g$/i.test(name))
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+}
+
+function assertOriginalDocMarkup(html, labId, pageLabel) {
+  const pages = originalDocPages(labId);
+  if (!pages.length) fail(`${labId} has no original document pages`);
+  if (!html.includes(`data-open-doc="${labId}"`)) {
+    fail(`${pageLabel} is missing the original document button for ${labId}`);
+  }
+  if (!html.includes("View-only lab guide · Original work by Caleb Lee")) {
+    fail(`${pageLabel} is missing the view-only notice`);
+  }
+  if (!html.includes("View original doc")) {
+    fail(`${pageLabel} is missing the original document cue`);
+  }
+  if (!html.includes(`id="doc-pages-${labId}"`)) {
+    fail(`${pageLabel} is missing original document pages for ${labId}`);
+  }
+  for (const [index, fileName] of pages.entries()) {
+    const src = withBase(`/assets/original-docs/${labId}/${fileName}`, siteBase);
+    if (!html.includes(src)) fail(`${pageLabel} is missing original document image ${src}`);
+    const built = resolve(dist, "assets/original-docs", labId, fileName);
+    if (!existsSync(built)) fail(`Built original document page missing: ${src}`);
+    const pageNumber = index + 1;
+    if (!html.includes(`Page ${pageNumber} of ${pages.length}`)) {
+      fail(`${pageLabel} is missing page number ${pageNumber} of ${pages.length} for ${labId}`);
+    }
+  }
+  if (html.includes(".docx") || html.includes(".pdf") || html.includes("/labs/source/") || html.includes("Download original lab notes")) {
+    fail(`${pageLabel} still exposes a downloadable source file`);
+  }
+}
 
 let imageTotal = 0;
 for (const section of site.sections.filter((entry) => entry.kind === "labs")) {
@@ -126,12 +168,14 @@ for (const section of site.sections.filter((entry) => entry.kind === "labs")) {
 
     if (!html.includes('class="toc"')) fail(`Lab ${item.id} is missing a table of contents`);
     if (!html.includes("copy-btn")) fail(`Lab ${item.id} is missing copyable code blocks`);
-    if (html.includes(".docx") || html.includes("/labs/source/") || html.includes("Download original lab notes")) {
-      fail(`Lab ${item.id} still exposes a downloadable source file`);
+    if (!html.includes('id="doc-viewer"')) fail(`Lab ${item.id} is missing the original document viewer`);
+    if (!html.includes("Read-only original document · Original work by Caleb Lee")) {
+      fail(`Lab ${item.id} viewer is missing the read-only original document header`);
     }
-    if (!html.includes("View-only lab guide · Original work by Caleb Lee")) {
-      fail(`Lab ${item.id} is missing the view-only notice`);
-    }
+    if (!html.includes('draggable="false"')) fail(`Lab ${item.id} original document pages must be non-draggable`);
+    if (!html.includes('loading="lazy"')) fail(`Lab ${item.id} original document pages must lazy-load`);
+    assertOriginalDocMarkup(html, item.id, `Lab ${item.id}`);
+    assertOriginalDocMarkup(home, item.id, "Home page");
     if (html.includes("<figcaption>Lab Figure")) {
       fail(`Lab ${item.id} still renders Lab Figure captions`);
     }
@@ -145,6 +189,19 @@ if (imageTotal !== 46) fail(`Expected 46 lab images in pages, found ${imageTotal
 
 if (existsSync(resolve(dist, "labs/docs"))) fail("dist/labs/docs should not be published");
 if (existsSync(resolve(dist, "labs/source"))) fail("dist/labs/source should not be published");
+
+function walkFiles(dir, files = []) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = resolve(dir, entry.name);
+    if (entry.isDirectory()) walkFiles(path, files);
+    else files.push(path);
+  }
+  return files;
+}
+
+for (const file of walkFiles(dist)) {
+  if (/\.(docx|pdf)$/i.test(file)) fail(`Downloadable document published: ${file}`);
+}
 
 if (!home.includes("Teen Volunteer at Newport Way Library")) fail("About highlights are missing the library volunteer line");
 if (home.includes("FASCA")) fail("About section still mentions FASCA");
@@ -206,5 +263,5 @@ for (const [label, html] of builtHtml) {
   if (!html.includes(withBase("/favicon.svg", siteBase))) fail(`${label} favicon is not base-aware`);
 }
 
-console.log(`Build verification passed for SITE_BASE=${siteBase}: home, 3 full labs, 46 images, 3 badges, headers, and SEO files.`);
+console.log(`Build verification passed for SITE_BASE=${siteBase}: home, 3 full labs, 46 images, original document pages, 3 badges, headers, and SEO files.`);
 

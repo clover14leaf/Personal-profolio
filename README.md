@@ -16,7 +16,7 @@ npm run build
 npm run preview
 ```
 
-`npm run build` also checks that every original lab line, all 46 lab images, the three Credly badges, and the security files are present.
+`npm run build` also checks that every original lab line, all 46 lab images, the original document page renders, the three Credly badges, and the security files are present.
 
 ## Modular content registry
 
@@ -85,6 +85,8 @@ The three networking labs are published in full:
 - `src/content/labs/local-lan-ai-hosting.md`
 
 Each lab page keeps the original wording so a reader can reproduce the topology, commands, troubleshooting, and verification output. Images live in `public/labs/images/<slug>/` and are served from this origin.
+
+The original Word lab guides are published as read-only JPEG page renders under `public/assets/original-docs/<slug>/`. The **View-only lab guide · Original work by Caleb Lee** button on each lab card and lab page opens a built-in viewer for those pages. The site does not host or link `.docx` or `.pdf` source files.
 
 ## Certificates
 
