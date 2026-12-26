@@ -4,10 +4,10 @@
     "name": "Caleb Lee",
     "headline": "Networking & Cybersecurity Student",
     "location": "Bellevue, WA",
-    "bio": "High school junior at Newport High School focused on enterprise networking, routing protocols, and cybersecurity. Bilingual in English and Traditional Chinese, with hands-on CCNP-level lab experience and a passion for building reliable, secure systems.",
+    "bio": "High school junior at Newport High School in Bellevue, WA. Cisco CCNA certified with hands-on networking experience, currently studying CCNP in school and learning cybersecurity on my own. Bilingual in English and Traditional Chinese, focused on building reliable and secure systems.",
     "highlights": [
       "Newport High School (Class of 2028) — Networking & Cybersecurity",
-      "Hands-on CCNP Routing & Self-Hosted Infrastructure Labs",
+      "Cisco CCNA Certified — Studying CCNP in School & Self-Studying Cybersecurity",
       "Teen Volunteer at Newport Way Library & Seattle FASCA Participant",
       "Newport High School Cross-Country Team"
     ],
@@ -17,7 +17,7 @@
   },
   "seo": {
     "title": "Caleb Lee · Networking & Cybersecurity",
-    "description": "Personal portfolio of Caleb Lee, a networking and cybersecurity student in Bellevue, WA. Full CCNP lab guides, verified Cisco certificates, and infrastructure notes."
+    "description": "Personal portfolio of Caleb Lee, a Cisco CCNA-certified student in Bellevue, WA studying CCNP and cybersecurity. Full networking lab guides, verified Cisco certificates, and infrastructure notes."
   },
   "sections": [
     {
@@ -54,9 +54,10 @@
             "Tested inter-VLAN routing to connect host PCs through the multi-layer switch and verified full reachability with ping and traceroute.",
             "Troubleshot residual classroom configs, repaired a faulty console cable/adapter for PuTTY access, and resolved missing OSPF network advertisements in Area 1."
           ],
-          "takeaway": "Built real-world CCNP troubleshooting discipline by designing the topology, addressing, and recovery workflow from scratch.",
+          "takeaway": "Built real-world multi-area OSPF troubleshooting discipline by designing the topology, addressing, and recovery workflow from scratch.",
           "displayMode": "full-unabridged",
           "markdown": "src/content/labs/ccnp-multi-area-ospf.md",
+          "docx": "/labs/docs/CCNP-Multi-Area-OSPF-Lab.docx",
           "imagesDir": "public/labs/images/ccnp-multi-area-ospf",
           "imageCount": 8
         },
@@ -83,6 +84,7 @@
           "takeaway": "Demonstrated how BGP bridges heterogeneous routing protocols and gives network engineers granular control over traffic paths.",
           "displayMode": "full-unabridged",
           "markdown": "src/content/labs/ccnp-bgp-redistribution.md",
+          "docx": "/labs/docs/CCNP-BGP-Route-Lab.docx",
           "imagesDir": "public/labs/images/ccnp-bgp-redistribution",
           "imageCount": 12
         },
@@ -109,6 +111,7 @@
           "takeaway": "Gained practical experience containerizing and serving privacy-first web applications on a private network.",
           "displayMode": "full-unabridged",
           "markdown": "src/content/labs/local-lan-ai-hosting.md",
+          "docx": "/labs/docs/Hosting-AI-Locally-on-the-Network.docx",
           "imagesDir": "public/labs/images/local-lan-ai-hosting",
           "imageCount": 26
         }

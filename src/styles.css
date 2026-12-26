@@ -480,10 +480,66 @@ a {
   margin: 2rem 0 0.8rem;
 }
 
-.lab-kicker {
+.lab-kicker,
+.lab-cover-title {
   font-family: var(--font-display);
   font-size: 1.3rem;
   color: var(--text) !important;
+}
+
+.lab-cover {
+  margin: 0 0 1.6rem;
+  padding: 1.1rem 1.2rem 1.3rem;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--bg-card);
+}
+
+.lab-cover-brand {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.cisco-logo-wrap {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 108px;
+  padding: 0.45rem;
+  border-radius: 16px;
+  background: #f4efe4;
+}
+
+.cisco-logo {
+  width: 92px;
+  height: auto;
+}
+
+.lab-cover-title {
+  margin: 0;
+  font-size: clamp(1.35rem, 3vw, 1.8rem);
+}
+
+.lab-cover-byline {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+}
+
+.lab-cover-photo {
+  margin: 0 auto;
+  max-width: 520px;
+  padding: 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(7, 9, 20, 0.35);
+}
+
+.lab-cover-photo img {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
 }
 
 .lab-figure {

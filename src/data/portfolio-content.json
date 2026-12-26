@@ -3,10 +3,10 @@
     "name": "Caleb Lee",
     "headline": "Networking & Cybersecurity Student",
     "location": "Bellevue, WA",
-    "bio": "High school junior at Newport High School focused on enterprise networking, routing protocols, and cybersecurity. Bilingual in English and Traditional Chinese, with hands-on CCNP-level lab experience and a passion for building reliable, secure systems.",
+    "bio": "High school junior at Newport High School in Bellevue, WA. Cisco CCNA certified with hands-on networking experience, currently studying CCNP in school and learning cybersecurity on my own. Bilingual in English and Traditional Chinese, focused on building reliable and secure systems.",
     "highlights": [
       "Newport High School (Class of 2028) \u2014 Networking & Cybersecurity",
-      "Hands-on CCNP Routing & Self-Hosted Infrastructure Labs",
+      "Cisco CCNA Certified — Studying CCNP in School & Self-Studying Cybersecurity",
       "Teen Volunteer at Newport Way Library & Seattle FASCA Participant",
       "Newport High School Cross-Country Team"
     ],
@@ -54,7 +54,7 @@
             "Tested inter-VLAN routing to connect host PCs through the multi-layer switch and verified full reachability with ping and traceroute.",
             "Troubleshot residual classroom configs, repaired a faulty console cable/adapter for PuTTY access, and resolved missing OSPF network advertisements in Area 1."
           ],
-          "takeaway": "Built real-world CCNP troubleshooting discipline by designing the topology, addressing, and recovery workflow from scratch.",
+          "takeaway": "Built real-world multi-area OSPF troubleshooting discipline by designing the topology, addressing, and recovery workflow from scratch.",
           "displayMode": "full-unabridged",
           "fullMarkdownPath": "/workspace/portfolio-data/labs/ccnp-multi-area-ospf.md",
           "imagesDir": "/workspace/portfolio-data/labs/images/ccnp-multi-area-ospf",

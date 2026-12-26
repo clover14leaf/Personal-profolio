@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync, copyFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import { dirname, resolve, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { absoluteUrl, normalizeBase, publicSiteUrl, withBase } from "./site-base.mjs";
@@ -263,6 +263,55 @@ function renderCodeBlock(lines, language) {
   </figure>`;
 }
 
+function resolveLabImage(image, labId) {
+  const publicSrc = rewriteImageSrc(image.src, labId);
+  const src = withBase(publicSrc, siteBase);
+  const filePath = resolve(root, "public", publicSrc.replace(/^\//, ""));
+  const size = existsSync(filePath) ? readImageSize(filePath) : { width: 1200, height: 800 };
+  return { src, size, publicSrc };
+}
+
+function renderLabFigure(image, labId) {
+  const { src, size } = resolveLabImage(image, labId);
+  return `<figure class="lab-figure">
+        <button class="zoomable" type="button" data-full="${escapeHtml(src)}" data-alt="${escapeHtml(image.alt)}">
+          <img src="${escapeHtml(src)}" alt="${escapeHtml(image.alt)}" width="${size.width}" height="${size.height}" loading="lazy" decoding="async">
+        </button>
+      </figure>`;
+}
+
+function renderLabCover(cover, labId) {
+  const logo = cover.logo ? resolveLabImage(cover.logo, labId) : null;
+  const photo = cover.photo ? resolveLabImage(cover.photo, labId) : null;
+  const extras = cover.extras
+    .map((image) => renderLabFigure(image, labId))
+    .join("\n");
+
+  return `<header class="lab-cover">
+        <div class="lab-cover-brand">
+          ${
+            logo
+              ? `<span class="cisco-logo-wrap"><img class="cisco-logo" src="${escapeHtml(logo.src)}" alt="Cisco Networking Academy" width="${logo.size.width}" height="${logo.size.height}"></span>`
+              : ""
+          }
+          <div>
+            ${cover.title ? `<p class="lab-cover-title">${escapeHtml(cover.title)}</p>` : ""}
+            ${cover.byline ? `<p class="lab-cover-byline">${escapeHtml(cover.byline)}</p>` : ""}
+          </div>
+        </div>
+        ${
+          photo
+            ? `<figure class="lab-cover-photo">
+          <button class="zoomable" type="button" data-full="${escapeHtml(photo.src)}" data-alt="${escapeHtml(cover.photo.alt)}">
+            <img src="${escapeHtml(photo.src)}" alt="${escapeHtml(cover.photo.alt)}" width="${photo.size.width}" height="${photo.size.height}" decoding="async">
+          </button>
+        </figure>`
+            : ""
+        }
+        ${extras}
+      </header>`;
+}
+
 function renderLabMarkdown(markdown, labId) {
   const lines = markdown.replace(/\r\n/g, "\n").split("\n");
   const headings = [];
@@ -270,6 +319,8 @@ function renderLabMarkdown(markdown, labId) {
   const html = [];
   let i = 0;
   let sawTitle = false;
+  let inCover = true;
+  const cover = { title: "", byline: "", logo: null, photo: null, extras: [] };
   let codeMode = null;
   let codeBuffer = [];
 
@@ -315,15 +366,27 @@ function renderLabMarkdown(markdown, labId) {
     if (isImageLine(text)) {
       flushCode();
       const image = parseImage(text);
-      const src = withBase(rewriteImageSrc(image.src, labId), siteBase);
-      const filePath = resolve(root, "public", rewriteImageSrc(image.src, labId).replace(/^\//, ""));
-      const size = existsSync(filePath) ? readImageSize(filePath) : { width: 1200, height: 800 };
-      html.push(`<figure class="lab-figure">
-        <button class="zoomable" type="button" data-full="${escapeHtml(src)}" data-alt="${escapeHtml(image.alt)}">
-          <img src="${escapeHtml(src)}" alt="${escapeHtml(image.alt)}" width="${size.width}" height="${size.height}" loading="lazy" decoding="async">
-        </button>
-        <figcaption>${escapeHtml(image.alt)}</figcaption>
-      </figure>`);
+      if (inCover) {
+        const { size } = resolveLabImage(image, labId);
+        if (!cover.logo && size.width <= 400 && size.height <= 280) cover.logo = image;
+        else if (!cover.photo) cover.photo = image;
+        else cover.extras.push(image);
+      } else {
+        html.push(renderLabFigure(image, labId));
+      }
+      i += 1;
+      continue;
+    }
+
+    if (inCover && /^Purpose:?$/i.test(text)) {
+      html.push(renderLabCover(cover, labId));
+      inCover = false;
+    }
+
+    if (inCover) {
+      if (/^By\s+/i.test(text)) cover.byline = text;
+      else if (!cover.title) cover.title = text;
+      else html.push(`<p>${renderInline(text)}</p>`);
       i += 1;
       continue;
     }
@@ -389,6 +452,7 @@ function renderLabMarkdown(markdown, labId) {
     i += 1;
   }
 
+  if (inCover) html.unshift(renderLabCover(cover, labId));
   flushCode();
   return { html: html.join("\n"), headings };
 }
@@ -511,10 +575,13 @@ function renderLabPage(section, item) {
     )
     .join("");
 
-  const sourceName = basename(item.markdown);
-  const publicSourceDir = resolve(root, "public/labs/source");
-  mkdirSync(publicSourceDir, { recursive: true });
-  copyFileSync(markdownPath, resolve(publicSourceDir, sourceName));
+  if (!item.docx) {
+    throw new Error(`Lab ${item.id} is missing a docx download path`);
+  }
+  const docxPath = resolve(root, "public", item.docx.replace(/^\//, ""));
+  if (!existsSync(docxPath)) {
+    throw new Error(`Missing Word document for ${item.id}: ${item.docx}`);
+  }
 
   const body = `<article class="lab-page wrap">
     <p class="crumb"><a href="${escapeHtml(withBase(`/index.html#${section.id}`, siteBase))}">${escapeHtml(section.title)}</a></p>
@@ -523,7 +590,7 @@ function renderLabPage(section, item) {
       <h1>${escapeHtml(item.title)}</h1>
       <p>${escapeHtml(item.summary)}</p>
       <p class="lab-note">This page publishes the original lab guide in full, including every command, configuration, troubleshooting note, and verification screenshot.</p>
-      <p><a class="btn btn-ghost" href="${escapeHtml(withBase(`/labs/source/${sourceName}`, siteBase))}" download>Download original lab notes</a></p>
+      <p><a class="btn btn-ghost" href="${escapeHtml(withBase(item.docx, siteBase))}" download>Download original lab notes (.docx)</a></p>
     </header>
     <div class="lab-layout">
       <aside class="toc" aria-label="Lab contents">
