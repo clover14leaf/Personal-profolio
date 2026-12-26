@@ -1,6 +1,7 @@
 import { defineConfig, type Plugin } from "vite";
 import { readdirSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
+import { normalizeBase } from "./scripts/site-base.mjs";
 
 const securityHeaders = {
   "Content-Security-Policy":
@@ -52,6 +53,7 @@ function labInputs(): Record<string, string> {
 
 export default defineConfig({
   appType: "mpa",
+  base: normalizeBase(),
   plugins: [securityHeaderPlugin()],
   build: {
     rollupOptions: {

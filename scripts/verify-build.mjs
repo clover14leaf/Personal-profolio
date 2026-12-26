@@ -1,10 +1,13 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { absoluteUrl, normalizeBase, publicSiteUrl, withBase } from "./site-base.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = resolve(root, "dist");
 const site = JSON.parse(readFileSync(resolve(root, "src/data/site.json"), "utf8"));
+const siteBase = normalizeBase();
+const siteUrl = publicSiteUrl(site.siteUrl);
 
 function fail(message) {
   throw new Error(message);
@@ -35,7 +38,24 @@ const home = read(resolve(dist, "index.html"));
 const homeText = textContent(home);
 
 function htmlHomeHasLabLink(id) {
-  return home.includes(`/labs/${id}/index.html`) || home.includes(`/labs/${id}/`);
+  return (
+    home.includes(withBase(`/labs/${id}/index.html`, siteBase)) ||
+    home.includes(withBase(`/labs/${id}/`, siteBase))
+  );
+}
+
+function assertNoUnprefixedRootPaths(html, pageLabel) {
+  const attrs = [...html.matchAll(/\s(?:href|src|data-full|content)="(\/[^"]*)"/g)].map((match) => match[1]);
+  for (const url of attrs) {
+    if (url.startsWith("//")) continue;
+    if (siteUrl && url.startsWith(siteUrl)) continue;
+    if (siteBase !== "/" && !url.startsWith(siteBase)) {
+      fail(`${pageLabel} has a root-relative path that ignores SITE_BASE: ${url}`);
+    }
+    if (siteBase === "/" && url.startsWith("/Personal-profolio/")) {
+      fail(`${pageLabel} unexpectedly includes the GitHub Pages base path: ${url}`);
+    }
+  }
 }
 
 if (!home.includes(site.profile.name)) fail("Home page is missing the profile name");
@@ -61,7 +81,8 @@ if (credlyIndex === -1 || credlyLinkIndex < credlyIndex) {
 for (const badge of site.sections.find((section) => section.id === "certificates").items) {
   if (!home.includes(badge.title)) fail(`Missing badge title ${badge.title}`);
   if (!home.includes(badge.badgeUrl)) fail(`Missing badge URL ${badge.badgeUrl}`);
-  if (!home.includes(badge.image)) fail(`Missing local badge image ${badge.image}`);
+  const badgeSrc = withBase(badge.image, siteBase);
+  if (!home.includes(badgeSrc)) fail(`Missing local badge image ${badgeSrc}`);
   if (!existsSync(resolve(dist, badge.image.replace(/^\//, "")))) {
     fail(`Built badge image missing: ${badge.image}`);
   }
@@ -95,9 +116,10 @@ for (const section of site.sections.filter((entry) => entry.kind === "labs")) {
       fail(`Lab ${item.id} image count mismatch`);
     }
     for (const match of images) {
-      const src = `/labs/${match[1].replace(/^\.\//, "")}`;
+      const publicSrc = `/labs/${match[1].replace(/^\.\//, "")}`;
+      const src = withBase(publicSrc, siteBase);
       if (!html.includes(src)) fail(`Lab ${item.id} is missing image ${src}`);
-      const file = resolve(dist, src.replace(/^\//, ""));
+      const file = resolve(dist, publicSrc.replace(/^\//, ""));
       if (!existsSync(file)) fail(`Built lab image missing: ${src}`);
       imageTotal += 1;
     }
@@ -109,8 +131,29 @@ for (const section of site.sections.filter((entry) => entry.kind === "labs")) {
 
 if (imageTotal !== 46) fail(`Expected 46 lab images in pages, found ${imageTotal}`);
 
-for (const file of ["robots.txt", "sitemap.xml", "_headers", "favicon.svg"]) {
+for (const file of ["robots.txt", "sitemap.xml", "_headers", "favicon.svg", "og.jpg"]) {
   if (!existsSync(resolve(dist, file))) fail(`Missing ${file} in dist`);
+}
+
+const robots = read(resolve(dist, "robots.txt"));
+const sitemap = read(resolve(dist, "sitemap.xml"));
+const expectedSitemap = absoluteUrl("/sitemap.xml", siteUrl, siteBase);
+if (!robots.includes(`Sitemap: ${expectedSitemap}`)) {
+  fail(`robots.txt is missing Sitemap: ${expectedSitemap}`);
+}
+if (!sitemap.includes(absoluteUrl("/", siteUrl, siteBase))) {
+  fail("sitemap.xml is missing the home URL");
+}
+for (const id of site.sections.find((section) => section.id === "networking").items.map((item) => item.id)) {
+  if (!sitemap.includes(absoluteUrl(`/labs/${id}/`, siteUrl, siteBase))) {
+    fail(`sitemap.xml is missing lab ${id}`);
+  }
+}
+
+if (!home.includes(withBase("/favicon.svg", siteBase))) fail("Home page favicon is not base-aware");
+if (!home.includes(withBase("/index.html", siteBase))) fail("Home page is missing a base-aware home link");
+if (existsSync(resolve(dist, "og.jpg")) && !home.includes(siteUrl ? `${siteUrl}/og.jpg` : withBase("/og.jpg", siteBase))) {
+  fail("Home page OG image is not base-aware");
 }
 
 const headers = read(resolve(dist, "_headers"));
@@ -127,10 +170,17 @@ for (const required of [
 const labIds = site.sections
   .filter((section) => section.kind === "labs")
   .flatMap((section) => (section.items || []).map((item) => item.id));
-const builtHtml = [home, ...labIds.map((id) => read(resolve(dist, "labs", id, "index.html")))];
-for (const html of builtHtml) {
+const builtHtml = [
+  ["home", home],
+  ["404", read(resolve(dist, "404.html"))],
+  ...labIds.map((id) => [id, read(resolve(dist, "labs", id, "index.html"))]),
+];
+for (const [label, html] of builtHtml) {
   if (/<script(?![^>]*src=)/i.test(html)) fail("Inline script found");
   if (html.includes("javascript:")) fail("javascript: URL found");
+  assertNoUnprefixedRootPaths(html, label);
+  if (!html.includes(withBase("/favicon.svg", siteBase))) fail(`${label} favicon is not base-aware`);
 }
 
-console.log("Build verification passed: home, 3 full labs, 46 images, 3 badges, headers, and SEO files.");
+console.log(`Build verification passed for SITE_BASE=${siteBase}: home, 3 full labs, 46 images, 3 badges, headers, and SEO files.`);
+

@@ -1,19 +1,21 @@
 import { existsSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { absoluteUrl, normalizeBase, publicSiteUrl } from "./site-base.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = resolve(root, "dist");
 const site = JSON.parse(readFileSync(resolve(root, "src/data/site.json"), "utf8"));
-const base = (site.siteUrl || "").replace(/\/$/, "");
+const siteBase = normalizeBase();
+const siteUrl = publicSiteUrl(site.siteUrl);
 
 function canonicalFor(filePath) {
   if (filePath.endsWith("/index.html") && filePath.includes("/labs/")) {
     const id = filePath.split("/labs/")[1].split("/")[0];
-    return `${base}/labs/${id}/`;
+    return absoluteUrl(`/labs/${id}/`, siteUrl, siteBase);
   }
-  if (filePath.endsWith("/404.html")) return `${base}/404.html`;
-  return `${base}/`;
+  if (filePath.endsWith("/404.html")) return absoluteUrl("/404.html", siteUrl, siteBase);
+  return absoluteUrl("/", siteUrl, siteBase);
 }
 
 function walk(dir, files = []) {
@@ -47,6 +49,12 @@ for (const file of walk(dist).filter((path) => path.endsWith(".html"))) {
     /<meta property="og:url" content="[^"]*">/,
     `<meta property="og:url" content="${canonical}">`,
   );
+  if (siteUrl) {
+    html = html.replace(
+      /<meta property="og:image" content="[^"]*">/,
+      `<meta property="og:image" content="${siteUrl}/og.jpg">`,
+    );
+  }
   writeFileSync(file, html);
 }
 

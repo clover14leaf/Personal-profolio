@@ -113,8 +113,20 @@ Fonts are system stacks only. No Google Fonts or analytics snippets are loaded.
 
 ## SEO
 
-Every page has a title, meta description, and Open Graph tags. `public/robots.txt` and `public/sitemap.xml` are generated on each build. After the site has a public URL, set `"siteUrl"` in `src/data/site.json` to that origin and rebuild so the sitemap uses absolute links.
+Every page has a title, meta description, and Open Graph tags. `public/robots.txt` and `public/sitemap.xml` are generated on each build. Set `SITE_URL` to the public origin, including the repository path on GitHub Pages, so the sitemap uses absolute links.
+
+## Base path
+
+`SITE_BASE` defaults to `/` for root-domain hosts such as Cloudflare Pages, Vercel, or a custom domain. GitHub Pages project sites need the repository path:
+
+```bash
+SITE_BASE=/Personal-profolio/ SITE_URL=https://clover14leaf.github.io/Personal-profolio npm run build
+```
+
+`SITE_BASE` is normalized to start and end with `/`. Internal links, images, badges, the favicon, `robots.txt`, and `sitemap.xml` all follow that base.
 
 ## Deploy
 
 Any static host can serve the `dist/` folder produced by `npm run build`.
+
+GitHub Pages is deployed by [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) on pushes to `main`. In the repository settings, set Pages source to **GitHub Actions**. The published site is `https://clover14leaf.github.io/Personal-profolio/`.
