@@ -70,7 +70,86 @@ function navItems() {
   }));
 }
 
-function layout({ title, description, canonicalPath, body, pageClass = "" }) {
+const ORIGINAL_DOC_ICON = `<svg class="readonly-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 3.5A1.5 1.5 0 0 1 8.5 2h6.086a1.5 1.5 0 0 1 1.06.44l3.914 3.914A1.5 1.5 0 0 1 20 7.414V20.5A1.5 1.5 0 0 1 18.5 22h-10A1.5 1.5 0 0 1 7 20.5v-17Zm8.5.56V7h2.94L15.5 4.06ZM9 11h6v1.4H9V11Zm0 3.2h6v1.4H9v-1.4Zm0 3.2h4.2V19H9v-1.6Z"/></svg>`;
+
+function originalDocDir(labId) {
+  return resolve(root, "public/assets/original-docs", labId);
+}
+
+function listOriginalDocPages(labId) {
+  const dir = originalDocDir(labId);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((name) => /^page-\d+\.jpe?g$/i.test(name))
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+}
+
+function originalDocPageSrc(labId, fileName) {
+  return withBase(`/assets/original-docs/${labId}/${fileName}`, siteBase);
+}
+
+function renderOriginalDocButton(labId) {
+  const pages = listOriginalDocPages(labId);
+  if (!pages.length) return "";
+  return `<button class="readonly-pill" type="button" data-open-doc="${escapeHtml(labId)}" aria-haspopup="dialog" aria-controls="doc-viewer">
+        ${ORIGINAL_DOC_ICON}
+        <span class="readonly-label">View-only lab guide · Original work by Caleb Lee</span>
+        <span class="readonly-cue">View original doc</span>
+      </button>`;
+}
+
+function renderOriginalDocPages(labId) {
+  const pages = listOriginalDocPages(labId);
+  return pages
+    .map((fileName, index) => {
+      const src = originalDocPageSrc(labId, fileName);
+      const filePath = resolve(originalDocDir(labId), fileName);
+      const size = existsSync(filePath) ? readImageSize(filePath) : { width: 1190, height: 1540 };
+      const pageNumber = index + 1;
+      return `<figure class="doc-viewer-sheet" data-page="${pageNumber}">
+          <img src="${escapeHtml(src)}" alt="${escapeHtml(`Original document page ${pageNumber} of ${pages.length}`)}" width="${size.width}" height="${size.height}" loading="lazy" decoding="async" draggable="false">
+          <figcaption>Page ${pageNumber} of ${pages.length}</figcaption>
+        </figure>`;
+    })
+    .join("\n");
+}
+
+function renderDocViewer(labs) {
+  const items = (labs || []).filter((item) => listOriginalDocPages(item.id).length);
+  if (!items.length) return "";
+
+  const templates = items
+    .map((item) => {
+      const count = listOriginalDocPages(item.id).length;
+      return `<template id="doc-pages-${escapeHtml(item.id)}" data-lab-title="${escapeHtml(item.title)}" data-page-count="${count}">
+        ${renderOriginalDocPages(item.id)}
+      </template>`;
+    })
+    .join("\n");
+
+  return `<div class="doc-viewer" id="doc-viewer" hidden role="dialog" aria-modal="true" aria-labelledby="doc-viewer-heading">
+    <div class="doc-viewer-panel">
+      <header class="doc-viewer-header">
+        <div class="doc-viewer-heading">
+          <p class="doc-viewer-kicker" id="doc-viewer-heading">Read-only original document · Original work by Caleb Lee</p>
+          <p class="doc-viewer-lab" id="doc-viewer-lab"></p>
+        </div>
+        <p class="doc-viewer-status" id="doc-viewer-status">Page 1 of 1</p>
+        <button class="doc-viewer-close" type="button">Close</button>
+      </header>
+      <div class="doc-viewer-scroll" id="doc-viewer-scroll" tabindex="0"></div>
+    </div>
+    ${templates}
+  </div>`;
+}
+
+function networkingLabs() {
+  return site.sections
+    .filter((section) => section.kind === "labs")
+    .flatMap((section) => section.items || []);
+}
+
+function layout({ title, description, canonicalPath, body, pageClass = "", docViewerLabs = [] }) {
   const canonical = siteUrl
     ? absoluteUrl(canonicalPath === "/" ? "/" : canonicalPath, siteUrl, siteBase)
     : withBase(canonicalPath === "/" ? "/index.html" : canonicalPath, siteBase);
@@ -148,6 +227,7 @@ function layout({ title, description, canonicalPath, body, pageClass = "" }) {
     <button class="lightbox-close" type="button" aria-label="Close image">Close</button>
     <img alt="">
   </div>
+  ${renderDocViewer(docViewerLabs)}
 </body>
 </html>
 `;
@@ -499,7 +579,10 @@ function renderLabCards(section) {
         <ul class="tag-list">${tags}</ul>
         <ul class="work-list">${work}</ul>
         <p class="takeaway">${escapeHtml(item.takeaway || "")}</p>
-        <a class="btn btn-primary" href="${escapeHtml(withBase(`/labs/${item.id}/index.html`, siteBase))}">Open full lab guide</a>
+        <div class="lab-card-actions">
+          <a class="btn btn-primary" href="${escapeHtml(withBase(`/labs/${item.id}/index.html`, siteBase))}">Open full lab guide</a>
+          ${renderOriginalDocButton(item.id)}
+        </div>
       </article>`;
     })
     .join("");
@@ -559,6 +642,7 @@ function renderHome() {
     canonicalPath: "/",
     pageClass: "page-home",
     body: parts.join("\n"),
+    docViewerLabs: networkingLabs(),
   });
 }
 
@@ -580,7 +664,7 @@ function renderLabPage(section, item) {
       <h1>${escapeHtml(item.title)}</h1>
       <p>${escapeHtml(item.summary)}</p>
       <p class="lab-note">This page publishes the original lab guide in full, including every command, configuration, troubleshooting note, and verification screenshot.</p>
-      <p class="readonly-pill">View-only lab guide · Original work by Caleb Lee</p>
+      ${renderOriginalDocButton(item.id)}
     </header>
     <div class="lab-layout">
       <aside class="toc" aria-label="Lab contents">
@@ -600,6 +684,7 @@ function renderLabPage(section, item) {
       canonicalPath: `/labs/${item.id}/index.html`,
       pageClass: "page-lab",
       body,
+      docViewerLabs: [item],
     }),
     markdown,
     headings: rendered.headings,
@@ -640,6 +725,10 @@ function assertLabIntegrity(item, markdown) {
     if (!existsSync(file) && !existsSync(alt)) {
       throw new Error(`Missing image for ${item.id}: ${ref}`);
     }
+  }
+  const originalPages = listOriginalDocPages(item.id);
+  if (!originalPages.length) {
+    throw new Error(`Missing original document pages for ${item.id}`);
   }
 }
 
