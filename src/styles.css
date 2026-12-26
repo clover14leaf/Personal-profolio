@@ -1,14 +1,14 @@
 :root {
-  --bg: #070914;
-  --bg-elev: rgba(14, 18, 40, 0.78);
-  --bg-card: rgba(16, 20, 44, 0.82);
+  --bg: #070b14;
+  --bg-elev: rgba(13, 22, 40, 0.78);
+  --bg-card: rgba(16, 28, 48, 0.82);
   --line: rgba(232, 214, 176, 0.16);
   --text: #f4efe4;
   --muted: #c3bdd4;
   --gold: #e8c27a;
   --gold-strong: #f0d7a2;
   --violet: #8d79c9;
-  --horizon: #d4896a;
+  --horizon: #b08972;
   --shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
   --radius: 22px;
   --wrap: 1120px;
@@ -67,9 +67,8 @@ a {
   z-index: -1;
   overflow: hidden;
   background:
-    radial-gradient(1200px 500px at 50% 115%, rgba(212, 137, 106, 0.38), transparent 58%),
-    radial-gradient(900px 420px at 80% 90%, rgba(141, 121, 201, 0.22), transparent 60%),
-    linear-gradient(180deg, #050714 0%, #101433 42%, #1c1840 68%, #3a2748 86%, #6a3d45 100%);
+    radial-gradient(1400px 280px at 50% 118%, rgba(176, 142, 118, 0.12), transparent 64%),
+    linear-gradient(180deg, #070b14 0%, #0d1628 52%, #162238 100%);
 }
 
 .stars,
@@ -117,7 +116,7 @@ a {
   right: 0;
   bottom: 0;
   height: 28vh;
-  background: linear-gradient(180deg, transparent, rgba(212, 137, 106, 0.16));
+  background: linear-gradient(180deg, transparent 0%, rgba(168, 138, 116, 0.08) 100%);
   pointer-events: none;
 }
 
@@ -142,7 +141,7 @@ a {
   top: 0;
   z-index: 10;
   backdrop-filter: blur(16px);
-  background: rgba(7, 9, 20, 0.72);
+  background: rgba(7, 11, 20, 0.72);
   border-bottom: 1px solid var(--line);
 }
 
@@ -546,7 +545,7 @@ a {
   padding: 0.45rem;
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: rgba(7, 9, 20, 0.35);
+  background: rgba(7, 11, 20, 0.35);
 }
 
 .lab-cover-photo img {
@@ -637,7 +636,7 @@ a {
   display: grid;
   place-items: center;
   padding: 4.5rem 1.5rem 1.5rem;
-  background: rgba(4, 6, 14, 0.96);
+  background: rgba(4, 8, 16, 0.96);
 }
 
 .lightbox[hidden] {
@@ -657,7 +656,7 @@ a {
   top: 1rem;
   right: 1rem;
   border: 1px solid var(--line);
-  background: rgba(10, 12, 24, 0.9);
+  background: rgba(10, 16, 28, 0.9);
   color: var(--text);
   border-radius: 999px;
   padding: 0.4rem 0.8rem;
@@ -697,7 +696,7 @@ a {
     top: 4.4rem;
     padding: 0.9rem 1rem 1rem;
     border-radius: 16px;
-    background: #0c1022;
+    background: #0d1628;
     border: 1px solid var(--line);
     flex-direction: column;
     gap: 0.7rem;
