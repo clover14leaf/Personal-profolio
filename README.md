@@ -120,7 +120,7 @@ Every page has a title, meta description, and Open Graph tags. `public/robots.tx
 `SITE_BASE` defaults to `/` for root-domain hosts such as Cloudflare Pages, Vercel, or a custom domain. GitHub Pages project sites need the repository path:
 
 ```bash
-SITE_BASE=/Personal-profolio/ SITE_URL=https://clover14leaf.github.io/Personal-profolio npm run build
+SITE_BASE=/Personal-portfolio/ SITE_URL=https://clover14leaf.github.io/Personal-portfolio npm run build
 ```
 
 `SITE_BASE` is normalized to start and end with `/`. Internal links, images, badges, the favicon, `robots.txt`, and `sitemap.xml` all follow that base.
@@ -129,4 +129,4 @@ SITE_BASE=/Personal-profolio/ SITE_URL=https://clover14leaf.github.io/Personal-p
 
 Any static host can serve the `dist/` folder produced by `npm run build`.
 
-GitHub Pages is deployed by [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) on pushes to `main`. In the repository settings, set Pages source to **GitHub Actions**. The published site is `https://clover14leaf.github.io/Personal-profolio/`.
+GitHub Pages is deployed by [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) on pushes to `main`. The workflow uses the current repository name for `SITE_BASE` and `SITE_URL`. After the repository is renamed to `Personal-portfolio`, the published site is `https://clover14leaf.github.io/Personal-portfolio/`.
