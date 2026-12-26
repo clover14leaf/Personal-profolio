@@ -28,7 +28,7 @@ jobs:
       - name: Install
         run: npm ci
       - name: Build
-        run: SITE_BASE=/Personal-profolio/ SITE_URL=https://clover14leaf.github.io/Personal-profolio npm run build
+        run: SITE_BASE="/${{ github.event.repository.name }}/" SITE_URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}" npm run build
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

@@ -52,7 +52,7 @@ function assertNoUnprefixedRootPaths(html, pageLabel) {
     if (siteBase !== "/" && !url.startsWith(siteBase)) {
       fail(`${pageLabel} has a root-relative path that ignores SITE_BASE: ${url}`);
     }
-    if (siteBase === "/" && url.startsWith("/Personal-profolio/")) {
+    if (siteBase === "/" && (url.startsWith("/Personal-profolio/") || url.startsWith("/Personal-portfolio/"))) {
       fail(`${pageLabel} unexpectedly includes the GitHub Pages base path: ${url}`);
     }
   }
