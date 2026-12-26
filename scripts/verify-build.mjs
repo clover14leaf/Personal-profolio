@@ -126,10 +126,31 @@ for (const section of site.sections.filter((entry) => entry.kind === "labs")) {
 
     if (!html.includes('class="toc"')) fail(`Lab ${item.id} is missing a table of contents`);
     if (!html.includes("copy-btn")) fail(`Lab ${item.id} is missing copyable code blocks`);
+    if (!item.docx) fail(`Lab ${item.id} is missing a docx path`);
+    const docxHref = withBase(item.docx, siteBase);
+    if (!html.includes(docxHref)) fail(`Lab ${item.id} is missing docx download ${docxHref}`);
+    if (!html.includes("Download original lab notes (.docx)")) {
+      fail(`Lab ${item.id} is missing the Word download label`);
+    }
+    const docxFile = resolve(dist, item.docx.replace(/^\//, ""));
+    if (!existsSync(docxFile)) fail(`Built Word document missing: ${item.docx}`);
+    if (html.includes("<figcaption>Lab Figure")) {
+      fail(`Lab ${item.id} still renders Lab Figure captions`);
+    }
+    if (!html.includes('class="lab-cover"')) fail(`Lab ${item.id} is missing the cover header`);
+    if (!html.includes('class="cisco-logo"')) fail(`Lab ${item.id} is missing the small Cisco logo`);
   }
 }
 
 if (imageTotal !== 46) fail(`Expected 46 lab images in pages, found ${imageTotal}`);
+
+for (const name of [
+  "CCNP-Multi-Area-OSPF-Lab.docx",
+  "CCNP-BGP-Route-Lab.docx",
+  "Hosting-AI-Locally-on-the-Network.docx",
+]) {
+  if (!existsSync(resolve(dist, "labs/docs", name))) fail(`dist/labs/docs/${name} is missing`);
+}
 
 for (const file of ["robots.txt", "sitemap.xml", "_headers", "favicon.svg", "og.jpg"]) {
   if (!existsSync(resolve(dist, file))) fail(`Missing ${file} in dist`);
