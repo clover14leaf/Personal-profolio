@@ -4,12 +4,13 @@
     "name": "Caleb Lee",
     "headline": "Networking & Cybersecurity Student",
     "location": "Bellevue, WA",
-    "bio": "High school junior at Newport High School in Bellevue, WA. Cisco CCNA certified with hands-on networking experience, currently studying CCNP in school and learning cybersecurity on my own. Bilingual in English and Traditional Chinese, focused on building reliable and secure systems.",
+    "bio": "High school junior at Newport High School in Bellevue, WA. Cisco CCNA certified with hands-on networking experience, currently studying CCNP in school and self-studying cybersecurity. Interested in cybersecurity and networking, and actively looking for internship opportunities. I also play in the Newport High School Orchestra, currently in Sinfonia, and I am bilingual in English and Traditional Chinese.",
     "highlights": [
       "Newport High School (Class of 2028) — Networking & Cybersecurity",
       "Cisco CCNA Certified — Studying CCNP in School & Self-Studying Cybersecurity",
-      "Teen Volunteer at Newport Way Library & Seattle FASCA Participant",
-      "Newport High School Cross-Country Team"
+      "Teen Volunteer at Newport Way Library",
+      "Newport High School Cross-Country Team (2026)",
+      "Newport High School Orchestra (since 9th grade — currently in Sinfonia)"
     ],
     "links": {
       "github": "https://github.com/clover14leaf/Personal-portfolio"
@@ -57,7 +58,6 @@
           "takeaway": "Built real-world multi-area OSPF troubleshooting discipline by designing the topology, addressing, and recovery workflow from scratch.",
           "displayMode": "full-unabridged",
           "markdown": "src/content/labs/ccnp-multi-area-ospf.md",
-          "docx": "/labs/docs/CCNP-Multi-Area-OSPF-Lab.docx",
           "imagesDir": "public/labs/images/ccnp-multi-area-ospf",
           "imageCount": 8
         },
@@ -84,7 +84,6 @@
           "takeaway": "Demonstrated how BGP bridges heterogeneous routing protocols and gives network engineers granular control over traffic paths.",
           "displayMode": "full-unabridged",
           "markdown": "src/content/labs/ccnp-bgp-redistribution.md",
-          "docx": "/labs/docs/CCNP-BGP-Route-Lab.docx",
           "imagesDir": "public/labs/images/ccnp-bgp-redistribution",
           "imageCount": 12
         },
@@ -111,7 +110,6 @@
           "takeaway": "Gained practical experience containerizing and serving privacy-first web applications on a private network.",
           "displayMode": "full-unabridged",
           "markdown": "src/content/labs/local-lan-ai-hosting.md",
-          "docx": "/labs/docs/Hosting-AI-Locally-on-the-Network.docx",
           "imagesDir": "public/labs/images/local-lan-ai-hosting",
           "imageCount": 26
         }

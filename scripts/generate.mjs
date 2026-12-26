@@ -289,15 +289,8 @@ function renderLabCover(cover, labId) {
 
   return `<header class="lab-cover">
         <div class="lab-cover-brand">
-          ${
-            logo
-              ? `<span class="cisco-logo-wrap"><img class="cisco-logo" src="${escapeHtml(logo.src)}" alt="Cisco Networking Academy" width="${logo.size.width}" height="${logo.size.height}"></span>`
-              : ""
-          }
-          <div>
-            ${cover.title ? `<p class="lab-cover-title">${escapeHtml(cover.title)}</p>` : ""}
-            ${cover.byline ? `<p class="lab-cover-byline">${escapeHtml(cover.byline)}</p>` : ""}
-          </div>
+          ${cover.title ? `<p class="lab-cover-title">${escapeHtml(cover.title)}</p>` : ""}
+          ${cover.byline ? `<p class="lab-cover-byline">${escapeHtml(cover.byline)}</p>` : ""}
         </div>
         ${
           photo
@@ -309,6 +302,11 @@ function renderLabCover(cover, labId) {
             : ""
         }
         ${extras}
+        ${
+          logo
+            ? `<div class="lab-cover-footer"><span class="cisco-logo-wrap"><img class="cisco-logo" src="${escapeHtml(logo.src)}" alt="Cisco Networking Academy" width="${logo.size.width}" height="${logo.size.height}"></span></div>`
+            : ""
+        }
       </header>`;
 }
 
@@ -575,14 +573,6 @@ function renderLabPage(section, item) {
     )
     .join("");
 
-  if (!item.docx) {
-    throw new Error(`Lab ${item.id} is missing a docx download path`);
-  }
-  const docxPath = resolve(root, "public", item.docx.replace(/^\//, ""));
-  if (!existsSync(docxPath)) {
-    throw new Error(`Missing Word document for ${item.id}: ${item.docx}`);
-  }
-
   const body = `<article class="lab-page wrap">
     <p class="crumb"><a href="${escapeHtml(withBase(`/index.html#${section.id}`, siteBase))}">${escapeHtml(section.title)}</a></p>
     <header class="lab-hero">
@@ -590,7 +580,7 @@ function renderLabPage(section, item) {
       <h1>${escapeHtml(item.title)}</h1>
       <p>${escapeHtml(item.summary)}</p>
       <p class="lab-note">This page publishes the original lab guide in full, including every command, configuration, troubleshooting note, and verification screenshot.</p>
-      <p><a class="btn btn-ghost" href="${escapeHtml(withBase(item.docx, siteBase))}" download>Download original lab notes (.docx)</a></p>
+      <p class="readonly-pill">View-only lab guide · Original work by Caleb Lee</p>
     </header>
     <div class="lab-layout">
       <aside class="toc" aria-label="Lab contents">

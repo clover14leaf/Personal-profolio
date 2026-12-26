@@ -126,31 +126,34 @@ for (const section of site.sections.filter((entry) => entry.kind === "labs")) {
 
     if (!html.includes('class="toc"')) fail(`Lab ${item.id} is missing a table of contents`);
     if (!html.includes("copy-btn")) fail(`Lab ${item.id} is missing copyable code blocks`);
-    if (!item.docx) fail(`Lab ${item.id} is missing a docx path`);
-    const docxHref = withBase(item.docx, siteBase);
-    if (!html.includes(docxHref)) fail(`Lab ${item.id} is missing docx download ${docxHref}`);
-    if (!html.includes("Download original lab notes (.docx)")) {
-      fail(`Lab ${item.id} is missing the Word download label`);
+    if (html.includes(".docx") || html.includes("/labs/source/") || html.includes("Download original lab notes")) {
+      fail(`Lab ${item.id} still exposes a downloadable source file`);
     }
-    const docxFile = resolve(dist, item.docx.replace(/^\//, ""));
-    if (!existsSync(docxFile)) fail(`Built Word document missing: ${item.docx}`);
+    if (!html.includes("View-only lab guide · Original work by Caleb Lee")) {
+      fail(`Lab ${item.id} is missing the view-only notice`);
+    }
     if (html.includes("<figcaption>Lab Figure")) {
       fail(`Lab ${item.id} still renders Lab Figure captions`);
     }
     if (!html.includes('class="lab-cover"')) fail(`Lab ${item.id} is missing the cover header`);
     if (!html.includes('class="cisco-logo"')) fail(`Lab ${item.id} is missing the small Cisco logo`);
+    if (!html.includes('class="lab-cover-footer"')) fail(`Lab ${item.id} is missing the bottom-right Cisco logo row`);
   }
 }
 
 if (imageTotal !== 46) fail(`Expected 46 lab images in pages, found ${imageTotal}`);
 
-for (const name of [
-  "CCNP-Multi-Area-OSPF-Lab.docx",
-  "CCNP-BGP-Route-Lab.docx",
-  "Hosting-AI-Locally-on-the-Network.docx",
-]) {
-  if (!existsSync(resolve(dist, "labs/docs", name))) fail(`dist/labs/docs/${name} is missing`);
+if (existsSync(resolve(dist, "labs/docs"))) fail("dist/labs/docs should not be published");
+if (existsSync(resolve(dist, "labs/source"))) fail("dist/labs/source should not be published");
+
+if (!home.includes("Teen Volunteer at Newport Way Library")) fail("About highlights are missing the library volunteer line");
+if (home.includes("FASCA")) fail("About section still mentions FASCA");
+if (!home.includes("Newport High School Cross-Country Team (2026)")) fail("Cross-country highlight is missing the 2026 year");
+if (!home.includes("Newport High School Orchestra (since 9th grade — currently in Sinfonia)")) {
+  fail("Orchestra highlight is missing");
 }
+if (!home.includes("actively looking for internship opportunities")) fail("Bio is missing the internship line");
+if (home.includes("CCNP certified") || home.includes("CCNP-certified")) fail("Copy incorrectly claims CCNP certification");
 
 for (const file of ["robots.txt", "sitemap.xml", "_headers", "favicon.svg", "og.jpg"]) {
   if (!existsSync(resolve(dist, file))) fail(`Missing ${file} in dist`);

@@ -496,10 +496,23 @@ a {
 }
 
 .lab-cover-brand {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
   margin-bottom: 1rem;
+}
+
+.lab-cover-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+.readonly-pill {
+  display: inline-flex;
+  margin: 0.9rem 0 0;
+  padding: 0.28rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--gold-strong);
+  font-size: 0.86rem;
 }
 
 .cisco-logo-wrap {
